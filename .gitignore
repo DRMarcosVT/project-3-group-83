@@ -7,3 +7,9 @@ bin/
 
 # JUnit console runner, downloaded per machine
 lib/
+
+# Claude Code working files: prompts, outputs, session data and logs
+.claude/
+Claude outputs/
+DECISIONS.md
+Volume Traded Work Log.md
