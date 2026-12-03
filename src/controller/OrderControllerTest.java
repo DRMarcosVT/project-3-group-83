@@ -2,6 +2,7 @@ package controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -299,6 +300,25 @@ public class OrderControllerTest {
         assertEquals(1, view.shownAsks.size());
         assertEquals(2, view.shownAsks.get(0).getTrader());
         assertTrue(view.shownBids.isEmpty());
+    }
+
+
+    /**
+     * stats shows one line with the total shares traded, and no book or
+     * trade list.
+     */
+    @Test
+    public void statsShowsVolume() {
+        FakeView view = session("1", "stats", "quit");
+        assertTrue(view.errors.isEmpty());
+        assertEquals(1, view.messages.size());
+        assertEquals("Volume traded: 0 shares.", view.messages.get(0));
+        assertNull(view.shownBids);
+        assertNull(view.shownTrades);
+
+        view = session("1", "sell", "100", "25", "switch 2", "buy", "40",
+            "25", "stats", "quit");
+        assertTrue(view.messages.contains("Volume traded: 40 shares."));
     }
 
 

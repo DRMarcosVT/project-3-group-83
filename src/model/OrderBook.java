@@ -203,6 +203,20 @@ public class OrderBook {
 
 
     /**
+     * Adds up the shares in every trade so far.
+     *
+     * @return the total shares traded, 0 if there are no trades
+     */
+    public int getVolume() {
+        int volume = 0;
+        for (Trade trade : trades) {
+            volume += trade.getQuantity();
+        }
+        return volume;
+    }
+
+
+    /**
      * Rejects a bad order before anything in the book changes.
      */
     private void check(int traderId, Side side, int quantity, int price) {

@@ -22,6 +22,7 @@ Type a trader ID, then commands:
 | `buy` or `sell` | Asks for a quantity, rejects it at once if it is not from 1 to 10,000, then asks for a price in whole dollars. Sends the order as the current trader and prints its order ID, the book and the newest five trades. |
 | `cancel <order ID>` | Cancels one of the current trader's waiting orders, prints how many shares were left unfilled, then the book and the newest five trades. |
 | `mine` | Prints only the current trader's waiting orders. |
+| `stats` | Prints one line with the total shares traded this session. |
 | `switch <id>` | Changes the current trader, so one person can type both sides of a trade. |
 | `quit` | Ends the program. |
 
@@ -67,7 +68,7 @@ javac -d bin -cp lib\junit-platform-console-standalone-1.10.2.jar -sourcepath sr
 java -jar lib\junit-platform-console-standalone-1.10.2.jar execute --class-path bin --select-package model --select-package controller
 ```
 
-Expected: 64 tests successful, 0 failed (18 in `LinkedQueueTest`, 29 in `OrderBookTest`, 17 in `OrderControllerTest`).
+Expected: 67 tests successful, 0 failed (18 in `LinkedQueueTest`, 31 in `OrderBookTest`, 18 in `OrderControllerTest`).
 
 `LinkedQueueTest` and `OrderBookTest` create only model objects; they never touch `ConsoleView` or `OrderController`. `OrderControllerTest` runs whole command sessions through `OrderController` with a fake view: `FakeView`, a class inside the test file that implements `View`, returns typed lines from a list and records every error, message, book and trade list the controller hands it. Nothing is typed at a keyboard and nothing is printed.
 
@@ -164,13 +165,13 @@ placeOrder(Side.SELL, 100, 25);  // the Sell button calls this
 
 Test names in `OrderBookTest` and `LinkedQueueTest` call the model directly. The others are in `OrderControllerTest` and run through `FakeView`.
 
-For the methods that take no input (`getBids()`, `getAsks()`, `getTrades()`, `isEmpty()`, `toList()`), the bad-input case is the call on an empty book or queue: `getBidsReturnsACopy`, `getAsksReturnsACopy`, `getTradesReturnsACopy`, `isEmptyFollowsContents`, `toListEmpty`.
+For the methods that take no input (`getBids()`, `getAsks()`, `getTrades()`, `getVolume()`, `isEmpty()`, `toList()`), the bad-input case is the call on an empty book or queue: `getBidsReturnsACopy`, `getAsksReturnsACopy`, `getTradesReturnsACopy`, `getVolumeEmptyBook`, `isEmptyFollowsContents`, `toListEmpty`.
 
 ## Next Steps
 
 ### What is left for the final build
 
-1. Add volume traded, from stretch goal 3: `OrderBook.getVolume()` sums the shares in `getTrades()`, and a `stats` command in `OrderController.handle` prints it through `showMessage`. It gets a normal test and an empty-book test in `OrderBookTest`. That is one model method and one command, with no change to the view.
+1. Done: volume traded, from stretch goal 3. `OrderBook.getVolume()` sums the shares in the trade log, and a `stats` command in `OrderController.handle` prints it through `showMessage`. It has a normal test and an empty-book test in `OrderBookTest` and a session test in `OrderControllerTest`. That is one model method and one command, with no change to the view.
 2. Fill in the attribution table and GenAI note; each teammate checks their own rows.
 3. Merge the final build into `main`.
 
@@ -180,7 +181,7 @@ For the methods that take no input (`getBids()`, `getAsks()`, `getTrades()`, `is
 |---|---|---|
 | 1. Order cancellation | Done. It is the change feature. | |
 | 2. Swing or JavaFX GUI | Dropping. | `OrderController` now talks to a `View` interface, but its `run` loop still blocks on `ask`, so a GUI first needs the `placeOrder` split described under "What design change would make the next feature cheaper". |
-| 3. Stats: volume traded, average wait before a fill | Committing to volume traded; dropping average wait. | Volume is one `OrderBook` method over the trades the book already keeps, printed through the existing `showMessage`. Average wait needs a timestamp on every `Order`. |
+| 3. Stats: volume traded, average wait before a fill | Volume traded is done; dropping average wait. | Volume is one `OrderBook` method over the trades the book already keeps, printed through the existing `showMessage`. Average wait needs a timestamp on every `Order`. |
 | 4. Market-making model | Dropping. | It needs other traders to trade against, which the program does not have. |
 
 Randomly generated orders, which are not in the scope, are dropped too.
@@ -196,13 +197,13 @@ Run `cmd /c "java -cp bin controller.OrderController < demo\demo-session.txt"`, 
 | ~0:55–~1:35 | `cancel 3`, `cancel 1`, `buy` with quantity `0`, `buy` with quantity `ten` | Trader 2 cannot cancel trader 1's order, or an order that already filled. A bad quantity is rejected before the price prompt. |
 | ~1:35–~2:05 | `buy 10 at 22`, `sell 10 at 22` | The sell is rejected as a self-trade against trader 2's own waiting buy. |
 | ~2:05–~2:35 | `switch 1`, `mine`, `cancel 2` | Trader 1 sees only their orders, cancels #2, and is told 30 shares were unfilled. The book redraws without it. |
-| ~2:35–~3:00 | The JUnit run | 64 tests, 0 failures. |
+| ~2:35–~3:00 | The JUnit run | 67 tests, 0 failures. |
 
 ### Who does what
 
 | Item | Owner |
 |---|---|
-| 1. Volume traded and the `stats` command | Raghul Jayaprakash |
+| 1. Volume traded and the `stats` command | Marcos Salas |
 | 2. Attribution table and GenAI note | Marcos Salas; each teammate checks their own rows |
 | 3. Merge into `main` | Raghul Jayaprakash (controller owner, who did the first join under integration rule 4 in the spec) |
 
@@ -214,14 +215,14 @@ Run `cmd /c "java -cp bin controller.OrderController < demo\demo-session.txt"`, 
 | `model/Side.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
 | `model/Order.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
 | `model/Trade.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
-| `model/OrderBook.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
+| `model/OrderBook.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three. Marcos added `getVolume()`, GenAI-assisted: Claude wrote it at Marcos's direction |
 | `model/LinkedQueueTest.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
-| `model/OrderBookTest.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
+| `model/OrderBookTest.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three. Marcos added the two `getVolume()` tests, GenAI-assisted: Claude wrote them at Marcos's direction |
 | `driver/ModelDriver.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
 | `view/View.java` | Marcos Salas | GenAI-assisted: Claude wrote it at Marcos's direction, along with the matching changes to `ConsoleView`, `OrderController` and `OrderControllerTest` |
 | `view/ConsoleView.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
-| `controller/OrderController.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
-| `controller/OrderControllerTest.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three |
+| `controller/OrderController.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three. Marcos added the `stats` command, GenAI-assisted: Claude wrote it at Marcos's direction |
+| `controller/OrderControllerTest.java` | Riya Shah, Raghul Jayaprakash, Marcos Salas | GenAI (Claude) made a preliminary draft; Riya, Raghul and Marcos checked and edited it collectively, with the work split evenly among the three. Marcos added `statsShowsVolume`, GenAI-assisted: Claude wrote it at Marcos's direction |
 
 ### GenAI note
 

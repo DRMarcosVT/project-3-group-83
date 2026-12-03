@@ -15,7 +15,8 @@ import view.View;
 public class OrderController {
 
     private static final String COMMANDS =
-        "Type buy, sell, cancel <order ID>, mine, switch <trader ID> or quit.";
+        "Type buy, sell, cancel <order ID>, mine, stats, switch <trader ID>"
+            + " or quit.";
 
     /** How many of the newest trades are printed after each order or cancel. */
     private static final int TRADES_SHOWN = 5;
@@ -48,7 +49,8 @@ public class OrderController {
         boolean running = askForTrader();
         while (running) {
             String line = view.ask("trader " + currentTrader
-                + " > buy, sell, cancel <id>, mine, switch <id> or quit: ");
+                + " > buy, sell, cancel <id>, mine, stats, switch <id> or"
+                + " quit: ");
             if (line == null || line.trim().equalsIgnoreCase("quit")) {
                 running = false;
             }
@@ -130,6 +132,10 @@ public class OrderController {
             else if (text.equalsIgnoreCase("mine")) {
                 view.showBook(book.getBids(currentTrader), book.getAsks(
                     currentTrader));
+            }
+            else if (text.equalsIgnoreCase("stats")) {
+                view.showMessage("Volume traded: " + book.getVolume()
+                    + " shares.");
             }
             else {
                 Side side = parseSide(text);

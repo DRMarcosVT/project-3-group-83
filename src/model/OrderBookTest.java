@@ -459,6 +459,29 @@ public class OrderBookTest {
 
 
     /**
+     * getVolume adds up the shares of every trade, and shares still waiting
+     * do not count.
+     */
+    @Test
+    public void getVolumeSumsTrades() {
+        book.submit(1, Side.SELL, 100, 25);
+        book.submit(1, Side.SELL, 50, 26);
+        book.submit(2, Side.BUY, 120, 26);
+        assertEquals(2, book.getTrades().size());
+        assertEquals(120, book.getVolume());
+    }
+
+
+    /**
+     * getVolume is 0 on an empty book.
+     */
+    @Test
+    public void getVolumeEmptyBook() {
+        assertEquals(0, book.getVolume());
+    }
+
+
+    /**
      * Checks that one order is rejected.
      */
     private void assertRejected(int trader, Side side, int quantity,
